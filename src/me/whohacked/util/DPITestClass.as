@@ -18,59 +18,53 @@ package me.whohacked.util
 		}
 		
 		
+		// the narrowest the app can be, 4 small cams next to each other (in 320 DPI pixels)
+		private static const MIN_APP_WIDTH:Number = 660;
+		
+		
+		// the app is made for 320 DPI (applicationDPI), Flex makes everything runtimeDPI / 320 times larger
 		override public function get runtimeDPI():Number
 		{
-			// for now, dont support DPI's higher than 320 (retina HD)
-			/* A tablet reporting an incorrect DPI of 240. We could use
-			Capabilities.manufacturer to check the tablet's OS as well. */
+			var dpi:Number = classify(Capabilities.screenDPI);
 			
-			// TEST:
-			// n7 2013
-			if (Capabilities.screenDPI == 320 && 
-				Capabilities.screenResolutionY == 1200 && 
-				Capabilities.screenResolutionX == 1920)
+			// the simulator reports the size of the computer's screen
+			if ((Capabilities.os.indexOf("Windows") == -1) && (Capabilities.os.indexOf("Mac OS") == -1))
 			{
-				return DPIClassification.DPI_320;
+				// use a smaller scale if the app would not fit, like when "display size" is turned up in Android
+				var screenWidth:Number = Math.min(Capabilities.screenResolutionX, Capabilities.screenResolutionY);
+				
+				while ((dpi > DPIClassification.DPI_160) && (screenWidth * 320 / dpi < MIN_APP_WIDTH))
+					dpi = nextLower(dpi);
 			}
 			
+			trace("DPITestClass | get runtimeDPI->  screenDPI: "+Capabilities.screenDPI+"  RETURNING: "+dpi);
 			
-			if (Capabilities.screenDPI < 200)
-			{
-				trace("DPITestClass | get runtimeDPI->  RETURNING: "+DPIClassification.DPI_160);
-				return DPIClassification.DPI_160;
-			}
-			
-			if (Capabilities.screenDPI <= 280)
-			{
-				trace("DPITestClass | get runtimeDPI->  RETURNING: "+DPIClassification.DPI_240);
-				return DPIClassification.DPI_240;
-			}
-			
-			if (Capabilities.screenDPI <= 400)
-			{
-				trace("DPITestClass | get runtimeDPI->  RETURNING: "+DPIClassification.DPI_320);
-				return DPIClassification.DPI_320;
-			}
-			
-			/**/
-			if (Capabilities.screenDPI <= 560)
-			{
-				trace("DPITestClass | get runtimeDPI->  RETURNING: "+DPIClassification.DPI_480);
-				return DPIClassification.DPI_480;
-			}
-			if (Capabilities.screenDPI <= 640)
-			{
-				trace("DPITestClass | get runtimeDPI->  RETURNING: "+DPIClassification.DPI_640);
-				return DPIClassification.DPI_640;
-			}
-			
-			trace("DPITestClass | get runtimeDPI->  RETURNING: "+DPIClassification.DPI_320);
-			return DPIClassification.DPI_320;
+			return dpi;
 		}
 		
 		
+		private static function classify(screenDPI:Number):Number
+		{
+			if (screenDPI < 200) return DPIClassification.DPI_160;
+			if (screenDPI <= 280) return DPIClassification.DPI_240;
+			if (screenDPI <= 400) return DPIClassification.DPI_320;
+			if (screenDPI <= 560) return DPIClassification.DPI_480;
+			
+			return DPIClassification.DPI_640;
+		}
 		
 		
+		private static function nextLower(dpi:Number):Number
+		{
+			switch (dpi)
+			{
+				case DPIClassification.DPI_640: return DPIClassification.DPI_480;
+				case DPIClassification.DPI_480: return DPIClassification.DPI_320;
+				case DPIClassification.DPI_320: return DPIClassification.DPI_240;
+			}
+			
+			return DPIClassification.DPI_160;
+		}
 		
 		
 		

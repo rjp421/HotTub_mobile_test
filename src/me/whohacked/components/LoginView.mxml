@@ -362,7 +362,7 @@
 	</s:HGroup>
 	
 	
-	<s:HGroup width="100%" horizontalAlign="center" includeInLayout="false">
+	<s:HGroup width="100%" horizontalAlign="center" includeInLayout="false" visible="false">
 		
 		<s:Label height="100%" text="Room:" verticalAlign="middle" textAlign="center"/>
 		<s:Spacer width="5"/>
@@ -395,22 +395,22 @@
 			  verticalAlign="middle">
 		
 		<s:HGroup horizontalAlign="center" verticalAlign="middle">
-			<s:Label text="Low" fontSize="20" />
+			<s:Label text="Low" fontSize="24" />
 			<s:RadioButton id="lowQuality_RB" click="onQualityRBClicked(event)" 
 						   selected="false"/>
 		</s:HGroup>
 		<s:HGroup horizontalAlign="center" verticalAlign="middle">
-			<s:Label text="Medium" fontSize="20" />
+			<s:Label text="Medium" fontSize="24" />
 			<s:RadioButton id="mediumQuality_RB" click="onQualityRBClicked(event)" 
 						   selected="false"/>
 		</s:HGroup>
 		<s:HGroup horizontalAlign="center" verticalAlign="middle">
-			<s:Label text="High" fontSize="20" />
+			<s:Label text="High" fontSize="24" />
 			<s:RadioButton id="highQuality_RB" click="onQualityRBClicked(event)" 
 						   selected="false"/>
 		</s:HGroup>
 		<s:HGroup horizontalAlign="center" verticalAlign="middle">
-			<s:Label text="HD" fontSize="20" />
+			<s:Label text="HD" fontSize="24" />
 			<s:RadioButton id="hdQuality_RB" click="onQualityRBClicked(event)" 
 						   selected="false"/>
 		</s:HGroup>
@@ -422,7 +422,8 @@
 	
 	
 	<s:Label text="WARNING: This app uses a lot of bandwidth, best used on WiFi!" 
-			 fontSize="20" fontWeight="normal" color="#FFFF00"/>
+			 width="100%" textAlign="center"
+			 fontSize="24" fontWeight="normal" color="#FFFF00"/>
 	
 	
 </s:View>

@@ -17,6 +17,8 @@
 		},
 		"android": {
 			"output": "bin/HotTub_mobile_test.apk",
+			// 64bit, use asconfig.32bit.json for old 32bit devices like the Nexus 7
+			"arch": "armv8",
 			//"listen": true,
 			"signingOptions": {
 				"storetype": "pkcs12",

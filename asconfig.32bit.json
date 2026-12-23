@@ -1,0 +1,14 @@
+{
+	// same as asconfig.json, but for old 32bit devices like the Nexus 7
+	"extends": "./asconfig.json",
+	"mainClass": "HotTub_mobile_test",
+	"airOptions": {
+		"android": {
+			"arch": "armv7",
+			"signingOptions": {
+				"storetype": "pkcs12",
+				"keystore": "C:\\share\\dev\\AIR\\AIR_cert.p12"
+			}
+		}
+	}
+}

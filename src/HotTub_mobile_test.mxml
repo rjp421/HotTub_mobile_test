@@ -8,9 +8,10 @@
 				applicationComplete="applicationCompleteHandler(event)"
 				activate="appActivatedHandler(event)"
 				deactivate="appDeactivatedHandler(event)" 
+				applicationDPI="320"
 				runtimeDPIProvider="me.whohacked.util.DPITestClass"
 				currentState="login">
-	<!--  -->
+	<!-- all sizes in the app are for a 320 DPI screen (720 or more wide), Flex scales them to the DPI from DPITestClass -->
 	
 	
 	<s:states>
@@ -334,12 +335,12 @@
 				var screenDiagonal:Number = Math.sqrt(((screenX*screenX)+(screenY*screenY))) / dpi;
 				var aspect:String = this.stage.stageWidth >= this.stage.stageHeight ? StageAspectRatio.LANDSCAPE : StageAspectRatio.PORTRAIT;
 				
-				// calculate the size in inches
-				var _width:Number = Math.max(stageWidth, stageHeight);
-				var _height:Number = Math.min(stageWidth, stageHeight);
+				// calculate the size in inches, from the stage because it is in real pixels (width/height are scaled)
+				var _width:Number = stageWidth / dpi;
+				var _height:Number = stageHeight / dpi;
 				
-				_width = width / dpi;
-				_height = height / dpi;
+				// the short side tells phones and tablets apart, most phones are now over 5 inches tall
+				var isTablet:Boolean = Math.min(_width, _height) >= 3.5;
 				
 				if (screenDiagonal < 6)
 				{
@@ -351,21 +352,25 @@
 				{
 					debugMsg("detectDeviceType->	LANDSCAPE  width: "+width+"  >  height: "+height);
 					__appWideSingleton.appInfoObj.isLandscape = true;
+					__appWideSingleton.appInfoObj.isPortrait = false;
 					state = 'landscape';
 				} else {
 					debugMsg("detectDeviceType->	PORTRAIT  width: "+width+"  <  height: "+height)
 					__appWideSingleton.appInfoObj.isPortrait = true;
+					__appWideSingleton.appInfoObj.isLandscape = false;
 					state = 'portrait';
 				}
 				
-				if (_width >= 5 || _height >= 5)
+				if (isTablet)
 				{
-					debugMsg("detectDeviceType->	TABLET > 5 inches  _width: "+_width+"  _height: "+_height);
+					debugMsg("detectDeviceType->	TABLET  _width: "+_width+"  _height: "+_height);
 					__appWideSingleton.appInfoObj.isTablet = true;
+					__appWideSingleton.appInfoObj.isPhone = false;
 					state += 'Tablet';
 				} else {
-					debugMsg("detectDeviceType->	PHONE < 5 inches  _width: "+_width+"  _height: "+_height);
+					debugMsg("detectDeviceType->	PHONE  _width: "+_width+"  _height: "+_height);
 					__appWideSingleton.appInfoObj.isPhone = true;
+					__appWideSingleton.appInfoObj.isTablet = false;
 					state += 'Phone';
 				}
 				

@@ -26,7 +26,7 @@
 				userName_L.toolTip = userName_L.text;
 				
 				if (AppWide_Singleton.getInstance().appInfoObj.isPhone)
-					userName_L.setStyle('fontSize', '28');
+					userName_L.setStyle('fontSize', '24');
 				
 				if (data.acctID == 0)
 					userIcon_Img.source = __iconManager.getIcon('app_userList_guest');

@@ -363,7 +363,7 @@
 				<s:Button id="previewCam_Btn"
 						  label="Preview Cam"
 						  color="#EEEEEE"
-						  width="200" height="60"
+						  width="260" height="60"
 						  click="previewCam_Btn_clickHandler(event)"
 						  horizontalCenter="0" 
 						  verticalCenter="0"/>

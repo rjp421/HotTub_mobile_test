@@ -86,9 +86,9 @@ private function camSpotCreationCompleteHandler(event:FlexEvent):void
 		__appWideSingleton.largeCamIDs_A.sort();
 		
 		userName_L.width = (camSpot_UIC.width - 40);
-		userName_L.height = 18;
+		userName_L.height = 26;
 		
-		userName_L.setStyle("fontSize", 18);
+		userName_L.setStyle("fontSize", 24);
 		
 		camSpotVolume_VS.height = 80;
 	} else {

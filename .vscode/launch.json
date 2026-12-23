@@ -34,6 +34,14 @@
         //"connect": true,
         "platform": "android",
         "preLaunchTask": "Adobe AIR: package Android debug - asconfig.json"
+      },
+      {
+        "type": "swf",
+        "request": "attach",
+        "name": "Install and Attach (Android 32bit)",
+        //"connect": true,
+        "platform": "android",
+        "preLaunchTask": "Adobe AIR: package Android debug - asconfig.32bit.json"
       }
     ]
 }
