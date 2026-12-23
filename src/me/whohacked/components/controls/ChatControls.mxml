@@ -85,6 +85,13 @@
 					}
 				}
 				
+				// no camera was found, so leave everything showing the cam as off
+				if (!__appWideSingleton.localCamera)
+				{
+					debugMsg("videoOnOffBtn_clickHandler->  NO CAMERA FOUND");
+					return;
+				}
+				
 				var msgObj:Object = {};
 				msgObj.isAdminMessage = true;
 				
@@ -124,6 +131,13 @@
 					} else {
 						return;
 					}
+				}
+				
+				// no microphone was found, so leave everything showing the audio as off
+				if (!__appWideSingleton.localMic)
+				{
+					debugMsg("audioOnOffBtn_clickHandler->  NO MICROPHONE FOUND");
+					return;
 				}
 				
 				var msgObj:Object = {};
@@ -530,6 +544,9 @@
 					((device=="Microphone")&&(Microphone.isSupported)))
 				{
 					var checkDevice:* = (device=="Camera") ? Camera.getCamera() : Microphone.getMicrophone();
+					
+					// no camera/microphone was found
+					if (!checkDevice) return false;
 					
 					if (((device=="Camera")&&(Camera.permissionStatus!=PermissionStatus.GRANTED)) || 
 						((device=="Microphone")&&(Microphone.permissionStatus!=PermissionStatus.GRANTED)))

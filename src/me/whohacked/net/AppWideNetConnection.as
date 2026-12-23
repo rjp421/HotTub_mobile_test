@@ -4,7 +4,9 @@ package me.whohacked.net
 	import flash.events.IOErrorEvent;
 	import flash.events.NetStatusEvent;
 	import flash.events.SecurityErrorEvent;
+	import flash.events.TimerEvent;
 	import flash.net.NetConnection;
+	import flash.utils.Timer;
 	
 	import me.whohacked.app.AppWideEventDispatcher_Singleton;
 	import me.whohacked.events.CustomEvent;
@@ -14,6 +16,9 @@ package me.whohacked.net
 	{
 		
 		public var __appWideEventDispatcher:AppWideEventDispatcher_Singleton;
+		
+		// the server removes a user who has not called heartbeat for more than 45 seconds
+		private var __heartbeatTimer:Timer = new Timer(15000);
 		
 		
 		
@@ -25,10 +30,35 @@ package me.whohacked.net
 			this.addEventListener(SecurityErrorEvent.SECURITY_ERROR, onSecurityError, false,0,true); // listen for SecurityError
 			this.addEventListener(AsyncErrorEvent.ASYNC_ERROR, onAsyncError, false,0,true); // listen for AsyncError
 			this.addEventListener(IOErrorEvent.IO_ERROR, onIOError, false,0,true); // listen for IOError
+			__heartbeatTimer.addEventListener(TimerEvent.TIMER, sendHeartbeat, false,0,true);
 			
 			this.client = new NetConnectionClient();
 			
 			__appWideEventDispatcher = AppWideEventDispatcher_Singleton.getInstance();
+		}
+		
+		
+		// tell the server this user is still here, call this after logging in
+		public function startHeartbeat():void
+		{
+			__heartbeatTimer.reset();
+			__heartbeatTimer.start();
+			
+			sendHeartbeat();
+		}
+		
+		
+		public function stopHeartbeat():void
+		{
+			__heartbeatTimer.stop();
+		}
+		
+		
+		private function sendHeartbeat(event:TimerEvent=null):void
+		{
+			if (connected) this.call("heartbeat", null);
+			
+			event = null;
 		}
 		
 		

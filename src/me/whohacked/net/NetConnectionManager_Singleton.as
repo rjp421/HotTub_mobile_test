@@ -59,18 +59,19 @@ package me.whohacked.net
 		}
 		
 		
-		public static function connect(fmsProtocol:String, fmsServer:String=null, fmsApp:String=null, fmsAppInstance:String="_definst_", params:Object=null):void
+		// the uri comes from ServerSettings.getServerURI()
+		public static function connect(uri:String, params:Object=null):void
 		{
 			if (__instance==null)
 			{
 				__instance = new NetConnectionManager_Singleton();
 			}
 			
-			createNetConnection(fmsProtocol, fmsServer, fmsApp, fmsAppInstance, params);
+			createNetConnection(uri, params);
 		}
 		
 		
-		public static function createNetConnection(fmsProtocol:String, fmsServer:String=null, fmsApp:String=null, fmsAppInstance:String="_definst_", params:Object=null):void
+		public static function createNetConnection(uri:String, params:Object=null):void
 		{
 			if (__instance==null)
 			{
@@ -82,13 +83,13 @@ package me.whohacked.net
 				// check permissions
 				__instance.debugMsg("createNetConnection->  Permission "+AIRPermissions.checkNetworkPermission());
 
-				__instance.debugMsg("createNetConnection->  fmsServer: "+fmsServer+"  fmsApp: "+fmsApp+"  fmsAppInstance: "+fmsAppInstance+"  params: "+params);
+				__instance.debugMsg("createNetConnection->  uri: "+uri+"  params: "+params);
 				
 				// dispatch a custom .Connecting event
 				var eventObj:Object = {info:{code:"NetConnection.Connect.Connecting", level:"Status"}};
 				
 				//nc.objectEncoding = ObjectEncoding.AMF0; // used for server-side stream debugging only
-				__instance.__nc.connect(fmsProtocol + "://" + fmsServer + "/" + fmsApp + "/" + fmsAppInstance, params);
+				__instance.__nc.connect(uri, params);
 				
 				// NetConnection Status Event handler
 				__instance.__appWideEventDispatcher.dispatchEvent(new CustomEvent("onNCStatus", false,false, eventObj));

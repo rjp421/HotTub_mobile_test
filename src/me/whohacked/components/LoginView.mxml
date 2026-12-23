@@ -23,6 +23,7 @@
 			import me.whohacked.app.AppWideEventDispatcher_Singleton;
 			import me.whohacked.app.AppWide_Singleton;
 			import me.whohacked.app.IconManager_Singleton;
+			import me.whohacked.app.ServerSettings;
 			import me.whohacked.events.CustomEvent;
 			import me.whohacked.net.AppWideNetConnection;
 			import me.whohacked.net.NetConnectionManager_Singleton;
@@ -42,6 +43,7 @@
 				__appWideEventDispatcher.addEventListener('onNCRejected', onNCRejected, false,0,true);
 				__appWideEventDispatcher.addEventListener('onNCFailed', onNCFailed, false,0,true);
 				__appWideEventDispatcher.addEventListener('onNCClosed', onNCClosed, false,0,true);
+				__appWideEventDispatcher.addEventListener('loginFailed', loginFailed, false,0,true);
 				
 				__appWideEventDispatcher.addEventListener('connectApp', connectApp, false,0,true);
 				__appWideEventDispatcher.addEventListener('appClose', appClose, false,0,true);
@@ -86,6 +88,8 @@
 				
 				//userName_TI.text = __userInfoObj.userName;
 				
+				nc.startHeartbeat();
+				
 				__appWideEventDispatcher.dispatchEvent(new Event("onUserLoggedIn"));
 				__appWideEventDispatcher.dispatchEvent(new CustomEvent("userListPanel_onGetUserList", false, false, event.cloneCustomEvent().eventObj.userListObj));
 				
@@ -125,6 +129,7 @@
 						break;
 					case "Cancel":
 						disconnect();
+						setLoginStatusInfo("Login cancelled.");
 						break;
 				}
 				
@@ -172,10 +177,13 @@
 				//NetConnectionManager_Singleton.connect('rtmpe', '192.168.10.104', 'tub2010_server', _params.roomName, _params);
 				//NetConnectionManager_Singleton.connect('rtmpe', '192.168.10.11', 'tub2010_server', _params.roomName, _params);
 				//NetConnectionManager_Singleton.connect('rtmpe', 'media.whohacked.me', 'tub2010_server', _params.roomName, _params);
-				NetConnectionManager_Singleton.connect('rtmfp', 'media.whohacked.me', 'tub2010_server', _params.roomName, _params);
+				//NetConnectionManager_Singleton.connect('rtmfp', 'media.whohacked.me', 'tub2010_server', _params.roomName, _params);
 				//NetConnectionManager_Singleton.connect('rtmpe', 'media2.BongTVLive.com', 'tub2010_server', _params.roomName, _params);
 				//NetConnectionManager_Singleton.connect('rtmfp', 'media.tokes4folks.com', 'tub2010_server', _params.roomName, _params);
 				//NetConnectionManager_Singleton.connect('rtmfp', 'media.BongTVLive.com', 'tub2010_server', _params.roomName, _params);
+				
+				// the host and ports are in ServerSettings.as
+				NetConnectionManager_Singleton.connect(ServerSettings.getServerURI('rtmfp', _params.roomName), _params);
 				
 				_params = null;
 			}
@@ -183,6 +191,8 @@
 			
 			private function disconnect():void
 			{
+				nc.stopHeartbeat();
+				
 				// close the NetConnection
 				nc.close();
 				
@@ -225,6 +235,35 @@
 				setLoginStatusInfo("Connection rejected!  Error: "+event.eventObj.info.code);
 				
 				__appWideEventDispatcher.dispatchEvent(new Event('appClose'));
+				
+				event = null;
+			}
+			
+			
+			private function loginFailed(event:CustomEvent):void
+			{
+				debugMsg("loginFailed->  LOGIN FAILED  reason: "+event.eventObj.reason);
+				
+				__appWideEventDispatcher.dispatchEvent(new Event('appClose'));
+				
+				switch (event.eventObj.reason)
+				{
+					case "failed":
+						setLoginStatusInfo("Login failed! Check your username/password.");
+						break;
+					case "version":
+						setLoginStatusInfo("Incompatible version! Please update the app.");
+						break;
+					case "guests":
+						setLoginStatusInfo("Guest access has been disabled. Try again later!");
+						break;
+					case "toomanyconnections":
+						setLoginStatusInfo("Too many connections from your IP!");
+						break;
+					case "toomanytries":
+						setLoginStatusInfo("Too many incorrect logins. Wait 15 minutes, then try again.");
+						break;
+				}
 				
 				event = null;
 			}

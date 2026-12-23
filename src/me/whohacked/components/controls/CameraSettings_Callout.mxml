@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <s:Callout xmlns:fx="http://ns.adobe.com/mxml/2009" 
 		   xmlns:s="library://ns.adobe.com/flex/spark"
+		   xmlns:mx="library://ns.adobe.com/flex/mx"
 		   open="openHandler(event)"
 		   close="closeHandler(event)"
 		   horizontalPosition="middle" 
@@ -67,7 +68,10 @@
 				{
 					__localCamera = Camera.getCamera();
 					
-					if (Camera.permissionStatus != PermissionStatus.GRANTED)
+					if (!__localCamera)
+					{
+						debugMsg("openHandler->  NO CAMERA FOUND");
+					} else if (Camera.permissionStatus != PermissionStatus.GRANTED)
 					{
 						__localCamera.addEventListener(PermissionEvent.PERMISSION_STATUS,
 							function(e:PermissionEvent):void 
@@ -172,7 +176,9 @@
 				{
 					case "Preview Cam":
 					{
-						// show the camera
+						// show the camera selected in the list
+						__localCamera = __appWideSingleton.localCamera;
+						
 						if (__localCamera)
 						{
 							setupLocalVideo();
@@ -343,7 +349,8 @@
 		<s:Group width="100%" height="100%">
 			
 			
-			<s:VideoDisplay id="LVideo"
+			<!-- not a VideoDisplay, that needs osmf.swc, which the SDK may not have -->
+			<mx:UIComponent id="LVideo"
 							width="320" height="240"
 							horizontalCenter="0"
 							verticalCenter="0"/>
