@@ -32,6 +32,7 @@
 			import me.whohacked.app.AppWideEventDispatcher_Singleton;
 			import me.whohacked.app.AppWide_Singleton;
 			import me.whohacked.events.CustomEvent;
+			import me.whohacked.util.CameraRotation;
 			
 			
 			private var __appWideSingleton:AppWide_Singleton;
@@ -131,7 +132,26 @@
 				//__appWideSingleton.localMic = __localMic;
 				*/
 				PopUpManager.centerPopUp(this);
+				
+				AppWideEventDispatcher_Singleton.getInstance().addEventListener('onApplicationStateChange', onApplicationStateChange, false,0,true);
 			}
+			
+			
+			// the phone was turned
+			private function onApplicationStateChange(event:Event):void
+			{
+				rotateLocalVideo();
+				
+				event = null;
+			}
+			
+			
+			private function rotateLocalVideo():void
+			{
+				if (__localVideo_V)
+					CameraRotation.rotateVideo(__localVideo_V, LVideo.width, LVideo.height, CameraRotation.getRotation(__localCamera));
+			}
+			
 			
 			/*
 			private function initMic():void
@@ -146,6 +166,8 @@
 			private function closeHandler(event:PopUpEvent):void
 			{
 				debugMsg("closeHandler->  ");
+				
+				AppWideEventDispatcher_Singleton.getInstance().removeEventListener('onApplicationStateChange', onApplicationStateChange);
 				
 				if (__localVideo_V)
 				{
@@ -230,6 +252,8 @@
 				
 				if (!LVideo.contains(__localVideo_V))
 					LVideo.addChild(__localVideo_V);
+				
+				rotateLocalVideo();
 			}
 			
 			

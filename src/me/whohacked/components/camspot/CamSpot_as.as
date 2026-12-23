@@ -9,13 +9,16 @@ import mx.managers.DragManager;
 import spark.components.Group;
 
 import me.whohacked.app.AppWideDebug_Singleton;
+import me.whohacked.app.AppWideEventDispatcher_Singleton;
 import me.whohacked.app.AppWide_Singleton;
 import me.whohacked.events.CustomEvent;
 import me.whohacked.net.NetConnectionManager_Singleton;
+import me.whohacked.util.CameraRotation;
 
 
 private var __camSpot_Video:Video;
 private var __camSpot_NS:NetStream;
+private var __localCamera:Camera; // only set while showing the local camera
 private var __appWideSingleton:AppWide_Singleton;
 private var __camSpot_ST:SoundTransform;
 
@@ -86,7 +89,7 @@ private function camSpotCreationCompleteHandler(event:FlexEvent):void
 		__appWideSingleton.largeCamIDs_A.sort();
 		
 		userName_L.width = (camSpot_UIC.width - 40);
-		userName_L.height = 26;
+		userName_L.height = 30;
 		
 		userName_L.setStyle("fontSize", 24);
 		
@@ -123,8 +126,9 @@ private function camSpotCreationCompleteHandler(event:FlexEvent):void
 		camSpot_UIC.addChild(__camSpot_Video);
 	}
 	
-	__camSpot_Video.width = camSpot_UIC.width;
-	__camSpot_Video.height = camSpot_UIC.height;
+	rotateVideo(0);
+	
+	AppWideEventDispatcher_Singleton.getInstance().addEventListener('onApplicationStateChange', onApplicationStateChange, false,0,true);
 	
 	setupUserInfoObj();
 }
@@ -147,6 +151,21 @@ private function setupUserInfoObj():void
 	userInfoObj.volume = 0.7;
 	
 	userMetaData = new Object();
+}
+
+
+private function rotateVideo(rotation:Number):void
+{
+	CameraRotation.rotateVideo(__camSpot_Video, camSpot_UIC.width, camSpot_UIC.height, rotation);
+}
+
+
+// the phone was turned
+private function onApplicationStateChange(event:Event):void
+{
+	if (__localCamera) rotateVideo(CameraRotation.getRotation(__localCamera));
+	
+	event = null;
 }
 
 
@@ -250,9 +269,17 @@ public function attachUser(userObj:Object):void
 	// play the local camera if this is the local user
 	if (userInfoObj.userID == __appWideSingleton.userInfoObj.userID)
 	{
-		__camSpot_Video.attachCamera(__appWideSingleton.localCamera);
+		__localCamera = __appWideSingleton.localCamera;
+		
+		rotateVideo(CameraRotation.getRotation(__localCamera));
+		
+		__camSpot_Video.attachCamera(__localCamera);
 	} else {
 		// else play the remote stream
+		// it is rotated in onMetaData, if needed
+		__localCamera = null;
+		rotateVideo(0);
+		
 		// setup the NetStream
 		setupNetStream();
 		
@@ -437,6 +464,8 @@ public function clearCamSpot():void
 		} else {
 			__camSpot_Video.attachNetStream(null);
 		}
+		
+		__localCamera = null;
 		
 		if (camSpot_UIC.contains(__camSpot_Video))
 		{
@@ -952,6 +981,9 @@ public function onMetaData(infoObj:Object):void
 	userMetaData.bufferLength = __camSpot_NS.bufferLength;
 	userMetaData.liveDelay = __camSpot_NS.liveDelay;
 	userMetaData.useHardwareDecoder = __camSpot_NS.useHardwareDecoder;
+	
+	// a phone in portrait sends a sideways picture
+	rotateVideo(Number(infoObj.videoRotation));
 	
 	// trace debug info
 	for (var i:* in infoObj)

@@ -37,9 +37,12 @@
 			import me.whohacked.net.AppWideNetConnection;
 			import me.whohacked.net.MediaSOClient;
 			import me.whohacked.net.NetConnectionManager_Singleton;
+			import me.whohacked.util.CameraRotation;
 			
 			private var __nc:AppWideNetConnection;
 			private var __myNetStream:NetStream;
+			private var __publishedCamera:Camera; // the camera being sent, localCamera changes when choosing another
+			private var __sentRotation:Number = 0;
 			private var __mediaSO:SharedObject;
 			private var __appWideSingleton:AppWide_Singleton;
 			private var __appWideEventDispatcher:AppWideEventDispatcher_Singleton;
@@ -442,7 +445,9 @@
 				
 				startPublishing();
 				
-				__myNetStream.attachCamera(__appWideSingleton.localCamera);
+				__publishedCamera = __appWideSingleton.localCamera;
+				
+				__myNetStream.attachCamera(__publishedCamera);
 				
 				__appWideSingleton.userInfoObj.isMyVideoOn = true;
 				
@@ -597,6 +602,11 @@
 			private function onApplicationStateChange(event:Event):void
 			{
 				currentState = __appWideSingleton.appInfoObj.applicationState;
+				
+				// the phone was turned, let the viewers know how to show the picture
+				if ((__appWideSingleton.userInfoObj.isMyVideoOn) && 
+					(CameraRotation.getRotation(__publishedCamera) != __sentRotation))
+					sendMetadata();
 			}
 			
 			
@@ -765,6 +775,10 @@
 					myMetaData.currentFPS = __appWideSingleton.localCamera.currentFPS;
 					myMetaData.maxFPS = __appWideSingleton.localCamera.fps;
 				}
+				
+				// how much the viewers have to rotate the picture, it is sideways if the phone is in portrait
+				__sentRotation = CameraRotation.getRotation(__publishedCamera);
+				myMetaData.videoRotation = __sentRotation;
 				
 				if (__appWideSingleton.localMic)
 				{
